@@ -1,0 +1,33 @@
+[Unit]
+Description=Celery Annotation Worker for EVO2 Phage Designer
+After=network.target redis.service
+
+[Service]
+Type=forking
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/evo2/backend
+Environment="PATH=/var/www/evo2/backend/venv/bin"
+ExecStart=/var/www/evo2/backend/venv/bin/celery -A celery_app worker \
+    --loglevel=info \
+    --queue=annotation \
+    --concurrency=4 \
+    --hostname=annotation@%h \
+    --pidfile=/var/run/celery/annotation-%n.pid \
+    --logfile=/var/log/celery/annotation-%n.log
+
+# Process management
+PIDFile=/var/run/celery/annotation-%n.pid
+Restart=always
+RestartSec=10s
+
+# Resource limits
+LimitNOFILE=65536
+TimeoutStopSec=300
+
+# Security
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

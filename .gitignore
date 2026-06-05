@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+.next/
+
+# Environment & secrets
+.env
+.env.*
+
+# Databases
+*.db
+*.db.backup_*
+
+# PID files
+*.pid
+
+# Logs
+*.log
+logs/
+
+# Playwright MCP
+.playwright-mcp/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

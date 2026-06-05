@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load Tutorial 8 Sequence</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1e293b;
+            margin-top: 0;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        .loading {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .button {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .button:hover {
+            background: #2563eb;
+        }
+        .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        pre {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Load Tutorial 8 Sequence to Analysis</h1>
+        <div id="status" class="status loading">
+            <div class="spinner"></div>
+            <p>Checking for generated sequence...</p>
+        </div>
+        <div id="details"></div>
+        <div id="actions"></div>
+    </div>
+
+    <script>
+        async function loadSequence() {
+            const statusDiv = document.getElementById('status');
+            const detailsDiv = document.getElementById('details');
+            const actionsDiv = document.getElementById('actions');
+
+            try {
+                // Fetch the generated sequence JSON
+                const response = await fetch('/tutorial8_sequence.json');
+
+                if (!response.ok) {
+                    throw new Error(`File not found (HTTP ${response.status}). Generation may still be in progress.`);
+                }
+
+                const data = await response.json();
+
+                // Validate data
+                if (!data.sequence || !data.length) {
+                    throw new Error('Invalid sequence data');
+                }
+
+                // Display success
+                statusDiv.className = 'status success';
+                statusDiv.innerHTML = `
+                    <h3>✓ Sequence Loaded Successfully!</h3>
+                    <p>Tutorial 8 sequence is ready for analysis.</p>
+                `;
+
+                // Show details
+                detailsDiv.innerHTML = `
+                    <h3>Sequence Details:</h3>
+                    <ul>
+                        <li><strong>Length:</strong> ${data.length.toLocaleString()} bp</li>
+                        <li><strong>GC Content:</strong> ${data.gc_content.toFixed(2)}%</li>
+                        <li><strong>Prompt:</strong> <code>${data.prompt}</code></li>
+                        <li><strong>Temperature:</strong> ${data.temperature}</li>
+                        <li><strong>Generated:</strong> ${new Date(data.timestamp).toLocaleString()}</li>
+                    </ul>
+                    <details>
+                        <summary>Sequence Preview (first 200 bp)</summary>
+                        <pre>${data.sequence.substring(0, 200)}${data.sequence.length > 200 ? '...' : ''}</pre>
+                    </details>
+                `;
+
+                // Show action buttons
+                actionsDiv.innerHTML = `
+                    <button class="button" onclick="saveAndRedirect()">
+                        Open in Analysis Page
+                    </button>
+                    <button class="button" onclick="location.reload()" style="background: #6b7280; margin-left: 10px;">
+                        Refresh
+                    </button>
+                `;
+
+                // Store data globally for the redirect function
+                window.sequenceData = data;
+
+            } catch (error) {
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = `
+                    <h3>⚠ Sequence Not Found</h3>
+                    <p>${error.message}</p>
+                `;
+
+                detailsDiv.innerHTML = `
+                    <h3>Possible reasons:</h3>
+                    <ul>
+                        <li>Generation is still in progress (check backend logs)</li>
+                        <li>File hasn't been copied to the public directory yet</li>
+                        <li>Generation failed with an error</li>
+                    </ul>
+                    <h3>To check generation status:</h3>
+                    <pre>tail -f /tmp/claude-1000/-var-www-evo2/scratchpad/generation.log | grep "Progress:"</pre>
+                    <p>Or check the backend logs:</p>
+                    <pre>tail -f /var/www/evo2/backend/logs/backend.log | grep "Generated"</pre>
+                `;
+
+                actionsDiv.innerHTML = `
+                    <button class="button" onclick="location.reload()">
+                        Retry
+                    </button>
+                `;
+            }
+        }
+
+        function saveAndRedirect() {
+            if (!window.sequenceData) {
+                alert('No sequence data available');
+                return;
+            }
+
+            try {
+                // Save to localStorage
+                localStorage.setItem('analysisSequence', JSON.stringify(window.sequenceData));
+
+                // Redirect to analysis page
+                window.location.href = '/analysis';
+            } catch (error) {
+                alert('Failed to save sequence: ' + error.message);
+            }
+        }
+
+        // Auto-load on page load
+        loadSequence();
+
+        // Auto-refresh every 30 seconds if not found
+        let autoRefreshInterval = setInterval(() => {
+            const statusDiv = document.getElementById('status');
+            if (statusDiv.className.includes('error')) {
+                console.log('Auto-refreshing...');
+                loadSequence();
+            } else {
+                clearInterval(autoRefreshInterval);
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

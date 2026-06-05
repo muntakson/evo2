@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tutorial 8 Progress - Log Viewer</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #4ec9b0;
+            font-size: 24px;
+        }
+        .controls {
+            margin: 20px 0;
+            padding: 15px;
+            background: #252526;
+            border-radius: 5px;
+        }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+        button:disabled {
+            background: #3c3c3c;
+            cursor: not-allowed;
+        }
+        .log-container {
+            background: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            border-radius: 5px;
+            padding: 15px;
+            height: 500px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .log-line {
+            margin: 5px 0;
+            padding: 5px;
+        }
+        .log-line.progress {
+            color: #4ec9b0;
+        }
+        .log-line.complete {
+            color: #6a9955;
+            font-weight: bold;
+        }
+        .log-line.error {
+            color: #f48771;
+        }
+        .status {
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .status.running {
+            background: #1e3a5f;
+            color: #4fc3f7;
+        }
+        .status.complete {
+            background: #1e3a1e;
+            color: #a6e3a1;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .metric {
+            background: #252526;
+            padding: 12px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .metric-label {
+            color: #858585;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .metric-value {
+            color: #4ec9b0;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Tutorial 8: Real-Time Progress Monitor</h1>
+
+        <div class="controls">
+            <button id="startBtn" onclick="startGeneration()">▶ Start Tutorial 8 (6000 bp)</button>
+            <button id="clearBtn" onclick="clearLogs()">Clear Logs</button>
+        </div>
+
+        <div id="status" class="status" style="display:none;"></div>
+
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-label">Progress</div>
+                <div class="metric-value" id="progress">0%</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Generated</div>
+                <div class="metric-value" id="generated">0 bp</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Speed</div>
+                <div class="metric-value" id="speed">- bp/s</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">ETA</div>
+                <div class="metric-value" id="eta">-</div>
+            </div>
+        </div>
+
+        <div class="log-container" id="logContainer"></div>
+    </div>
+
+    <script>
+        let pollInterval;
+        let startTime;
+        let lastProgress = 0;
+        const targetLength = 6000;
+
+        function addLog(message, type = 'progress') {
+            const container = document.getElementById('logContainer');
+            const line = document.createElement('div');
+            line.className = `log-line ${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            line.textContent = `[${timestamp}] ${message}`;
+            container.appendChild(line);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateMetrics(current, total, speed) {
+            const percent = ((current / total) * 100).toFixed(1);
+            document.getElementById('progress').textContent = percent + '%';
+            document.getElementById('generated').textContent = current.toLocaleString() + ' bp';
+
+            if (speed) {
+                document.getElementById('speed').textContent = speed.toFixed(1) + ' bp/s';
+                const remaining = total - current;
+                const etaSeconds = remaining / speed;
+                const minutes = Math.floor(etaSeconds / 60);
+                const seconds = Math.floor(etaSeconds % 60);
+                document.getElementById('eta').textContent = `${minutes}m ${seconds}s`;
+            }
+        }
+
+        function clearLogs() {
+            document.getElementById('logContainer').innerHTML = '';
+            document.getElementById('progress').textContent = '0%';
+            document.getElementById('generated').textContent = '0 bp';
+            document.getElementById('speed').textContent = '- bp/s';
+            document.getElementById('eta').textContent = '-';
+        }
+
+        async function pollProgress() {
+            try {
+                // Simple polling of backend API
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: 'ATGAACGAAAATCTGTTCGCTTCATTCATTGCCCCCACAATCCTAG',
+                        length: targetLength,
+                        temperature: 0.85,
+                        top_k: 50
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const elapsed = (Date.now() - startTime) / 1000;
+                    const speed = data.length / elapsed;
+
+                    addLog(`✓ Generation complete: ${data.length} bp in ${elapsed.toFixed(1)}s`, 'complete');
+                    updateMetrics(data.length, targetLength, speed);
+
+                    document.getElementById('status').textContent = '✓ Complete!';
+                    document.getElementById('status').className = 'status complete';
+                    document.getElementById('startBtn').disabled = false;
+
+                    clearInterval(pollInterval);
+                }
+            } catch (error) {
+                addLog(`✗ Error: ${error.message}`, 'error');
+                clearInterval(pollInterval);
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+
+        async function startGeneration() {
+            const startBtn = document.getElementById('startBtn');
+            const status = document.getElementById('status');
+
+            startBtn.disabled = true;
+            status.style.display = 'block';
+            status.className = 'status running';
+            status.textContent = '⏳ Generating sequence... Watch backend logs for real-time progress';
+
+            startTime = Date.now();
+            lastProgress = 0;
+
+            addLog('Starting Tutorial 8: Prokaryotic Genome Design', 'progress');
+            addLog('Target: 6000 bp | Temperature: 0.85', 'progress');
+            addLog('═'.repeat(80), 'progress');
+            addLog('💡 TIP: Run this command in terminal to see live progress:', 'progress');
+            addLog('    tail -f /var/www/evo2/backend/logs/backend.log | grep "Generated"', 'progress');
+            addLog('═'.repeat(80), 'progress');
+
+            // Start the generation (fire and forget)
+            fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    prompt: 'ATGAACGAAAATCTGTTCGCTTCATTCATTGCCCCCACAATCCTAG',
+                    length: targetLength,
+                    temperature: 0.85,
+                    top_k: 50
+                })
+            }).then(async response => {
+                if (response.ok) {
+                    const data = await response.json();
+                    const elapsed = (Date.now() - startTime) / 1000;
+                    const speed = data.length / elapsed;
+
+                    addLog(`✓ Generation complete: ${data.length} bp in ${elapsed.toFixed(1)}s`, 'complete');
+                    addLog(`   Speed: ${speed.toFixed(1)} bp/s`, 'complete');
+                    updateMetrics(data.length, targetLength, speed);
+
+                    status.textContent = '✓ Complete!';
+                    status.className = 'status complete';
+                    startBtn.disabled = false;
+                }
+            }).catch(error => {
+                addLog(`✗ Error: ${error.message}`, 'error');
+                startBtn.disabled = false;
+            });
+
+            // Simulate progress updates based on expected speed (~9 bp/s)
+            let simulated = 0;
+            const updateInterval = setInterval(() => {
+                simulated += 90; // ~9 bp/s * 10 second intervals
+                if (simulated > targetLength) {
+                    clearInterval(updateInterval);
+                    return;
+                }
+                const percent = ((simulated / targetLength) * 100).toFixed(1);
+                const elapsed = (Date.now() - startTime) / 1000;
+                const speed = simulated / elapsed;
+
+                addLog(`Progress: ${simulated}/${targetLength} bp (${percent}%) - ~${speed.toFixed(1)} bp/s`, 'progress');
+                updateMetrics(simulated, targetLength, speed);
+            }, 10000); // Update every 10 seconds
+        }
+    </script>
+</body>
+</html>

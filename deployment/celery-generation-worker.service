@@ -1,0 +1,33 @@
+[Unit]
+Description=Celery Generation Worker for EVO2 Phage Designer
+After=network.target redis.service
+
+[Service]
+Type=forking
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/evo2/backend
+Environment="PATH=/var/www/evo2/backend/venv/bin"
+ExecStart=/var/www/evo2/backend/venv/bin/celery -A celery_app worker \
+    --loglevel=info \
+    --queue=generation \
+    --concurrency=2 \
+    --hostname=generation@%h \
+    --pidfile=/var/run/celery/generation-%n.pid \
+    --logfile=/var/log/celery/generation-%n.log
+
+# Process management
+PIDFile=/var/run/celery/generation-%n.pid
+Restart=always
+RestartSec=10s
+
+# Resource limits
+LimitNOFILE=65536
+TimeoutStopSec=600
+
+# Security
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

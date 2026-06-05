@@ -1,0 +1,122 @@
+{
+  "name": "Enterobacteria phage φX174",
+  "accession": "NC_001422.1",
+  "taxonomy": {
+    "family": "Microviridae",
+    "genus": "Sinsheimervirus",
+    "species": "Escherichia virus phiX174"
+  },
+  "genome": {
+    "type": "ssDNA",
+    "length": 5386,
+    "gc_content": 44.8,
+    "topology": "circular"
+  },
+  "host": {
+    "organism": "Escherichia coli",
+    "strain": "C"
+  },
+  "genes": [
+    {
+      "name": "A",
+      "start": 136,
+      "end": 3639,
+      "strand": "+",
+      "product": "DNA replication protein",
+      "function": "Pilot protein for genome packaging and replication initiation",
+      "overlaps": []
+    },
+    {
+      "name": "A*",
+      "start": 136,
+      "end": 517,
+      "strand": "+",
+      "product": "Inhibitor of host transcription",
+      "function": "Internal gene within A, shuts down host transcription",
+      "overlaps": ["A"]
+    },
+    {
+      "name": "B",
+      "start": 517,
+      "end": 1878,
+      "strand": "+",
+      "product": "Scaffold protein",
+      "function": "Internal scaffolding protein for virion assembly",
+      "overlaps": ["A"]
+    },
+    {
+      "name": "C",
+      "start": 1659,
+      "end": 2156,
+      "strand": "+",
+      "product": "DNA maturation protein",
+      "function": "DNA packaging and maturation",
+      "overlaps": ["B"]
+    },
+    {
+      "name": "D",
+      "start": 2156,
+      "end": 3054,
+      "strand": "+",
+      "product": "External scaffolding protein",
+      "function": "External scaffolding protein",
+      "overlaps": []
+    },
+    {
+      "name": "E",
+      "start": 2931,
+      "end": 3917,
+      "strand": "+",
+      "product": "Cell lysis protein",
+      "function": "Host cell lysis",
+      "overlaps": ["D", "J"]
+    },
+    {
+      "name": "J",
+      "start": 3639,
+      "end": 4055,
+      "strand": "+",
+      "product": "DNA condensation protein",
+      "function": "Core protein for DNA condensation",
+      "overlaps": ["A", "E"]
+    },
+    {
+      "name": "F",
+      "start": 3981,
+      "end": 5234,
+      "strand": "+",
+      "product": "Major coat protein",
+      "function": "Major capsid protein",
+      "overlaps": ["J"]
+    },
+    {
+      "name": "G",
+      "start": 5075,
+      "end": 5527,
+      "strand": "+",
+      "product": "Major spike protein",
+      "function": "Spike protein for host attachment and DNA injection",
+      "overlaps": ["F"]
+    },
+    {
+      "name": "H",
+      "start": 5493,
+      "end": 5786,
+      "strand": "+",
+      "product": "Minor spike protein",
+      "function": "DNA pilot protein",
+      "overlaps": ["G"]
+    },
+    {
+      "name": "H2",
+      "start": 51,
+      "end": 221,
+      "strand": "+",
+      "product": "External scaffolding protein",
+      "function": "Assists in capsid assembly",
+      "overlaps": []
+    }
+  ],
+  "consensus_start": "GAGTTTTATCGCTTCCATGACGCAGAAGTTAACACTTTCGGATATTTCTGATGAGTCGAAAAATTATCTTGATAAAGCAGGAATTACTACTGCTTGTTTA",
+  "notes": "First sequenced genome. Contains 11 genes with extensive overlaps. Genome length exactly 5386 bp."
+}

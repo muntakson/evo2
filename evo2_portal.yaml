@@ -1,0 +1,297 @@
+project:
+  name: EVO2 Variant Effect Prediction Portal
+  description: Web portal for predicting SNV pathogenicity using EVO2 7B model
+  location: /var/www/evo2
+
+infrastructure:
+  gpu: NVIDIA GB10 (~120GB unified memory)
+  cuda_version: "13.0"
+  python_version: "3.12"
+
+architecture:
+  backend:
+    framework: FastAPI
+    port: 5536
+    features:
+      - CORS middleware
+      - JWT authentication
+      - Background job queue (Redis + RQ)
+      - EVO2 model singleton
+
+  frontend:
+    framework: Next.js 14
+    port: 3000
+    stack:
+      - TypeScript
+      - Tailwind CSS
+      - shadcn/ui
+      - React Query
+      - Zustand
+
+  database: SQLite
+  proxy: Nginx
+
+directory_structure:
+  backend:
+    - main.py                    # FastAPI entry point
+    - config.py                  # Configuration
+    - schema.sql                 # Database schema
+    - requirements.txt           # Python deps
+    - models/
+        - __init__.py
+        - evo2_model.py          # EVO2 singleton wrapper
+        - variant_scorer.py      # Pathogenicity logic
+    - services/
+        - __init__.py
+        - ucsc_service.py        # UCSC API integration
+        - clinvar_service.py     # ClinVar integration
+        - auth_service.py        # JWT auth
+    - routers/
+        - __init__.py
+        - auth.py                # Auth endpoints
+        - variants.py            # Variant endpoints
+        - predictions.py         # Prediction endpoints
+        - genes.py               # Gene browser endpoints
+    - workers/
+        - __init__.py
+        - prediction_worker.py   # Background jobs
+
+  frontend:
+    - package.json
+    - next.config.js
+    - tailwind.config.js
+    - tsconfig.json
+    - src/
+        - app/
+            - layout.tsx
+            - page.tsx
+            - login/page.tsx
+            - variants/page.tsx
+            - variants/[id]/page.tsx
+            - genes/page.tsx
+            - genes/[symbol]/page.tsx
+            - jobs/page.tsx
+        - components/
+            - ui/                # shadcn components
+            - VariantForm.tsx
+            - GeneBrowser.tsx
+            - PredictionResult.tsx
+            - ComparisonView.tsx
+            - ConfidenceGauge.tsx
+        - lib/
+            - api.ts
+            - auth.ts
+        - types/
+            - index.ts
+
+api_endpoints:
+  auth:
+    - POST /api/auth/register
+    - POST /api/auth/login
+    - POST /api/auth/logout
+    - GET /api/auth/me
+
+  variants:
+    - POST /api/variants
+    - GET /api/variants/{id}
+
+  predictions:
+    - POST /api/predict
+    - GET /api/jobs/{id}
+    - GET /api/predictions/{variant_id}
+
+  genes:
+    - GET /api/genes/search
+    - GET /api/genes/{symbol}
+    - GET /api/chromosomes
+    - GET /api/genes/{symbol}/variants
+
+  comparison:
+    - GET /api/compare/{variant_id}
+
+database_tables:
+  - users
+  - genes
+  - variants
+  - clinvar_cache
+  - prediction_jobs
+  - predictions
+  - sequence_cache
+
+evo2_config:
+  model: evo2_7b
+  window_size: 8192
+  threshold: -0.0009178519
+  lof_std: 0.0015140239
+  func_std: 0.0009016589
+
+external_apis:
+  ucsc:
+    base_url: https://api.genome.ucsc.edu
+    endpoint: /getData/sequence
+    params:
+      genome: hg38
+      chrom: chr{N}
+      start: "{start}"
+      end: "{end}"
+
+  ncbi_eutils:
+    base_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils
+    endpoints:
+      - esearch.fcgi
+      - esummary.fcgi
+      - efetch.fcgi
+
+implementation_phases:
+  - phase: 1
+    name: Backend Infrastructure
+    tasks:
+      - id: 1.1
+        task: Create directory structure
+        status: pending
+      - id: 1.2
+        task: Set up Python 3.12 venv with EVO2 deps
+        status: pending
+      - id: 1.3
+        task: Create schema.sql
+        status: pending
+      - id: 1.4
+        task: Create FastAPI main.py with health endpoint
+        status: pending
+      - id: 1.5
+        task: Implement evo2_model.py singleton
+        status: pending
+      - id: 1.6
+        task: Set up Redis
+        status: pending
+      - id: 1.7
+        task: Configure Nginx
+        status: pending
+
+  - phase: 2
+    name: Authentication
+    tasks:
+      - id: 2.1
+        task: Implement auth_service.py (bcrypt + JWT)
+        status: pending
+      - id: 2.2
+        task: Create auth router endpoints
+        status: pending
+      - id: 2.3
+        task: Add auth middleware
+        status: pending
+
+  - phase: 3
+    name: Variant Scoring Pipeline
+    tasks:
+      - id: 3.1
+        task: Implement variant_scorer.py
+        status: pending
+      - id: 3.2
+        task: Implement ucsc_service.py
+        status: pending
+      - id: 3.3
+        task: Create variants router
+        status: pending
+      - id: 3.4
+        task: Create predictions router
+        status: pending
+      - id: 3.5
+        task: Implement prediction_worker.py
+        status: pending
+
+  - phase: 4
+    name: ClinVar & Gene Integration
+    tasks:
+      - id: 4.1
+        task: Implement clinvar_service.py
+        status: pending
+      - id: 4.2
+        task: Create genes router
+        status: pending
+      - id: 4.3
+        task: Create comparison endpoint
+        status: pending
+
+  - phase: 5
+    name: Frontend Setup
+    tasks:
+      - id: 5.1
+        task: Initialize Next.js 14 app
+        status: pending
+      - id: 5.2
+        task: Install Tailwind + shadcn/ui
+        status: pending
+      - id: 5.3
+        task: Create api.ts client
+        status: pending
+      - id: 5.4
+        task: Create auth.ts utilities
+        status: pending
+
+  - phase: 6
+    name: Frontend Pages
+    tasks:
+      - id: 6.1
+        task: Create layout.tsx with nav
+        status: pending
+      - id: 6.2
+        task: Build login page
+        status: pending
+      - id: 6.3
+        task: Build variant input page
+        status: pending
+      - id: 6.4
+        task: Build gene browser
+        status: pending
+      - id: 6.5
+        task: Build results page
+        status: pending
+      - id: 6.6
+        task: Build jobs page
+        status: pending
+
+  - phase: 7
+    name: Polish & Deployment
+    tasks:
+      - id: 7.1
+        task: Add error handling
+        status: pending
+      - id: 7.2
+        task: Add loading states
+        status: pending
+      - id: 7.3
+        task: Create startup script
+        status: pending
+      - id: 7.4
+        task: Set up PM2/systemd
+        status: pending
+      - id: 7.5
+        task: Write CLAUDE.md
+        status: pending
+
+dependencies:
+  backend:
+    - fastapi==0.109.0
+    - uvicorn[standard]==0.27.0
+    - evo2>=0.1.0
+    - torch>=2.0.0
+    - flash-attn>=2.8.0
+    - transformer-engine>=2.3.0
+    - requests>=2.31.0
+    - redis>=5.0.0
+    - rq>=1.15.0
+    - python-dotenv>=1.0.0
+    - python-jose[cryptography]==3.3.0
+    - passlib[bcrypt]==1.7.4
+    - pydantic>=2.0.0
+    - aiosqlite>=0.19.0
+
+  frontend:
+    - next: "14.1.0"
+    - react: "18.2.0"
+    - react-dom: "18.2.0"
+    - "@tanstack/react-query": "^5.0.0"
+    - axios: "^1.6.0"
+    - zustand: "^4.4.0"
+    - tailwindcss: "^3.4.0"
